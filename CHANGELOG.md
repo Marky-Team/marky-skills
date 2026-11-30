@@ -3,6 +3,31 @@
 All notable changes to this collection are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.18.4] - 2026-11-30
+
+### Fixed
+
+- **The "newer version available" notice no longer offers "Update now" where it can't work.**
+  In a claude.ai or cloud session with a synced plugin, the update commands returned
+  "not found" (the session has no plugin source and no plugin CLI), and the plugin only
+  loads when a session starts, so the session kept the old version. The notice now checks
+  where it is running:
+  - **Local Claude Code CLI**: offers "Update now" as before, then says the new version
+    loads in a new session.
+  - **Codex**: offers "Update now" with the Codex commands
+    (`codex plugin marketplace upgrade marky-skills`, then `codex plugin add marky@marky-skills`).
+    No disconnect and reconnect needed; start a new session afterwards.
+  - **Synced, cloud, Cowork, anything else**: no "Update now". One short line says where to
+    update (claude.ai Customize, Plugins, Marky, or the CLI commands on your computer) and to
+    start a new session. It repeats at most every 3 days.
+- Refreshing the MCP tool list never updates the plugin (it only refreshes tools, not skills).
+  The README's "Keep it up to date" section now says so and lists the exact steps for each
+  environment, including Codex.
+
+### Added
+
+- `scripts/test-update-check.sh`, run in CI, covers the notice for each environment.
+
 ## [0.18.3] - 2026-11-25
 
 ### Added

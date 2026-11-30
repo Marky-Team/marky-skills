@@ -32,6 +32,14 @@ jobs:
       - name: Lint skills
         run: node scripts/lint-skills.mjs
 
+  update-notice:
+    name: "Hook: update notice per environment"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-update-check.sh
+
   validate-json:
     name: "Manifests: valid JSON"
     runs-on: ubuntu-latest

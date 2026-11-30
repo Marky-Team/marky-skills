@@ -90,12 +90,21 @@ Install the mcp: `https://api.mymarky.ai/api/mcp`
 The skills track Marky's API. When the API changes shape, an old copy of the skills can
 send fields Marky no longer accepts (for example, since 0.18.0 the brand lives in two
 documents, `strategy` and `design_style`, and the old tone / palette / font / logo fields
-are rejected). If Marky answers "update the Marky plugin to the latest version", update:
+are rejected). If Marky answers "update the Marky plugin to the latest version", or a session
+says a newer version is available, update where you installed it, then **start a new session**
+(a plugin only loads when a session starts):
 
-- Claude Code: `claude plugin marketplace update marky-skills`, then `claude plugin update marky@marky-skills`
-  (or `/plugin marketplace update marky-skills` in a prompt)
-- Claude Cowork / Desktop: Customize, then Plugins, then update the Marky plugin
-- Codex and other agents: re-run the install commands above
+- Claude Code on your computer: `claude plugin marketplace update marky-skills`, then
+  `claude plugin update marky@marky-skills` (or `/plugin marketplace update marky-skills`
+  then `/plugin update marky@marky-skills` in a prompt)
+- claude.ai, Claude Cowork / Desktop (synced plugins): Customize, then Plugins, then update
+  the Marky plugin. A cloud session can't update the plugin itself.
+- Codex: `codex plugin marketplace upgrade marky-skills`, then `codex plugin add marky@marky-skills`.
+  You don't need to disconnect and reconnect Marky.
+- Other agents: re-run `npx skills add marky-team/marky-skills -g`
+
+"Refresh the tool list" (or the Refresh button on a ChatGPT app) only reloads Marky's MCP
+tools. It does not update the plugin's skills, so it won't fix this.
 
 
 ## Skills

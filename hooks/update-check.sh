@@ -6,7 +6,10 @@
 #   JUST_UPGRADED  — the installed version changed since we last saw it.
 #                    The agent reads CHANGELOG.md and tells the user what's new.
 #   UPDATE_AVAILABLE — the repo's main branch has a newer version than the
-#                    one installed. The agent offers to update (never silently).
+#                    one installed. Where the session can update itself (local
+#                    Claude Code CLI, Codex) the agent offers to; in a synced /
+#                    cloud / Cowork session it says where to update instead,
+#                    never "Update now" (the commands fail there).
 #
 # State lives in ~/.marky/plugin-update-state — deliberately OUTSIDE the plugin
 # install dir, because Claude Code installs each version to a new versioned
@@ -45,6 +48,23 @@ write_state() {
   mv "$tmp" "$STATE_FILE"
 }
 
+detect_environment() {
+  # cli   = local Claude Code CLI with a marketplace install the CLI can update
+  # codex = Codex CLI
+  # other = claude.ai / cloud / synced-plugin session, Cowork, unknown: can't self-update
+  if [[ "${CLAUDE_CODE_REMOTE:-}" == "true" || "$PLUGIN_ROOT" == */plugins/synced/* ]]; then
+    echo other; return
+  fi
+  if [[ -n "${CODEX_HOME:-}" && "$PLUGIN_ROOT" == "${CODEX_HOME}"/* ]] || [[ "$PLUGIN_ROOT" == */.codex/* ]]; then
+    command -v codex >/dev/null 2>&1 && { echo codex; return; }
+    echo other; return
+  fi
+  if [[ "$PLUGIN_ROOT" == */plugins/cache/* ]] && command -v claude >/dev/null 2>&1; then
+    echo cli; return
+  fi
+  echo other
+}
+
 LOCAL_VERSION="$(read_manifest_version "${PLUGIN_ROOT}/.claude-plugin/plugin.json")"
 [[ -z "$LOCAL_VERSION" ]] && exit 0
 
@@ -71,7 +91,25 @@ if [[ -z "$NOTE" ]]; then
   if [[ -n "$REMOTE_VERSION" && "$REMOTE_VERSION" != "$LOCAL_VERSION" ]]; then
     NEWEST="$(printf '%s\n%s\n' "$LOCAL_VERSION" "$REMOTE_VERSION" | sort -V | tail -1)"
     if [[ "$NEWEST" == "$REMOTE_VERSION" && ( -z "$SNOOZE_UNTIL" || "$NOW_EPOCH" -ge "$SNOOZE_UNTIL" ) ]]; then
-      NOTE="UPDATE_AVAILABLE: Marky plugin v${REMOTE_VERSION} is out (installed: v${LOCAL_VERSION}). Once, at a natural pause (never mid-task), ask the user (AskUserQuestion: Update now / Not now / Stop checking) whether to update. Update now -> run \`claude plugin marketplace update marky-skills\` then \`claude plugin update marky@marky-skills\` in bash; if those CLI commands are unavailable, tell them to run /plugin marketplace update marky-skills in a new prompt. After a successful update, the next session announces what's new automatically. Not now -> snooze 7 days: run \`bash -c 'echo snooze_until_epoch=$(( $(date +%s) + 604800 )) >> ${STATE_FILE}'\` (the hook dedupes keys). Stop checking -> snooze ~10 years the same way."
+      ENV_KIND="$(detect_environment)"
+      SNOOZE_CMD="bash -c 'echo snooze_until_epoch=\$(( \$(date +%s) + 604800 )) >> ${STATE_FILE}'"
+      HEAD="UPDATE_AVAILABLE: Marky plugin v${REMOTE_VERSION} is out (installed: v${LOCAL_VERSION})."
+      case "$ENV_KIND" in
+        cli)
+          NOTE="${HEAD} Once, at a natural pause (never mid-task), ask the user (AskUserQuestion: Update now / Not now / Stop checking) whether to update. Update now -> run \`claude plugin marketplace update marky-skills\` then \`claude plugin update marky@marky-skills\` in bash; when it succeeds, say the new version loads in a NEW session (this one keeps ${LOCAL_VERSION}), and that refreshing the MCP tool list does not update the plugin. If the commands fail, tell them to run /plugin marketplace update marky-skills then /plugin update marky@marky-skills in a prompt. After the update, the next session announces what's new automatically. Not now -> snooze 7 days: run \`${SNOOZE_CMD}\`. Stop checking -> snooze ~10 years the same way."
+          ;;
+        codex)
+          NOTE="${HEAD} Once, at a natural pause (never mid-task), ask the user whether to update (Update now / Not now / Stop checking). Update now -> run \`codex plugin marketplace upgrade marky-skills\` then \`codex plugin add marky@marky-skills\` in bash, then tell them to start a new Codex session to load it (no need to disconnect or reconnect Marky). Not now -> snooze 7 days: run \`${SNOOZE_CMD}\`. Stop checking -> snooze ~10 years the same way."
+          ;;
+        *)
+          # Synced / cloud / Cowork / unknown: this session has no plugin source and
+          # no plugin CLI, so it can't update itself, and the plugin only loads at
+          # session start. Do NOT offer \"Update now\". One short line, then drop it
+          # for 3 days (the hook snoozes itself so it doesn't repeat every session).
+          NOTE="${HEAD} This session cannot update the plugin itself, so do NOT offer \"Update now\" and do not run update commands. Once, at a natural pause, tell the user in ONE short line: update the Marky plugin where you installed it (claude.ai: Customize > Plugins > Marky > update, or on your computer run /plugin marketplace update marky-skills then /plugin update marky@marky-skills), then start a new session. Refreshing the tool list does not update the plugin."
+          write_state snooze_until_epoch $(( NOW_EPOCH + 259200 ))
+          ;;
+      esac
     fi
   fi
 fi
