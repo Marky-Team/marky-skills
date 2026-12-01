@@ -106,7 +106,7 @@ if [[ -z "$NOTE" ]]; then
           # no plugin CLI, so it can't update itself, and the plugin only loads at
           # session start. Do NOT offer \"Update now\". One short line, then drop it
           # for 3 days (the hook snoozes itself so it doesn't repeat every session).
-          NOTE="${HEAD} This session cannot update the plugin itself, so do NOT offer \"Update now\" and do not run update commands. Once, at a natural pause, tell the user in ONE short line: update the Marky plugin where you installed it (claude.ai: Customize > Plugins > Marky > update, or on your computer run /plugin marketplace update marky-skills then /plugin update marky@marky-skills), then start a new session. Refreshing the tool list does not update the plugin."
+          NOTE="${HEAD} This session cannot update the plugin itself, so do NOT offer \"Update now\" and do not run update commands. Once, at a natural pause, tell the user in ONE short line: update the Marky plugin where you installed it (claude.ai: Plugins in the left sidebar > Add > Manage marketplaces > ... next to marky-skills > Check for updates, or on your computer run /plugin marketplace update marky-skills then /plugin update marky@marky-skills), then start a new session. Refreshing the tool list does not update the plugin."
           write_state snooze_until_epoch $(( NOW_EPOCH + 259200 ))
           ;;
       esac

@@ -51,8 +51,8 @@ CC and Cowork support `plugins` which package both MCP and Skills.
 
 ### Claude Cowork / Desktop
 
-1. Click Customize
-2. Click Plugins
+1. Click **Plugins** in the left sidebar
+2. Click **Add** (top right), then **Add marketplace**
 3. Add the `Marky-Team/marky-skills` marketplace
 4. Add the Marky plugin
 5. Click **Connect** on the Marky connector
@@ -97,8 +97,10 @@ says a newer version is available, update where you installed it, then **start a
 - Claude Code on your computer: `claude plugin marketplace update marky-skills`, then
   `claude plugin update marky@marky-skills` (or `/plugin marketplace update marky-skills`
   then `/plugin update marky@marky-skills` in a prompt)
-- claude.ai, Claude Cowork / Desktop (synced plugins): Customize, then Plugins, then update
-  the Marky plugin. A cloud session can't update the plugin itself.
+- claude.ai, Claude Cowork / Desktop (synced plugins): click **Plugins** in the left sidebar,
+  then **Add** (top right), then **Manage marketplaces**. Click the **...** next to
+  `marky-skills` and choose **Check for updates**. Turn on **Sync automatically** in the same
+  menu and it stays current by itself. A cloud session can't update the plugin itself.
 - Codex: `codex plugin marketplace upgrade marky-skills`, then `codex plugin add marky@marky-skills`.
   You don't need to disconnect and reconnect Marky.
 - Other agents: re-run `npx skills add marky-team/marky-skills -g`
