@@ -3,6 +3,17 @@
 All notable changes to this collection are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.18.5] - 2026-12-01
+
+### Fixed
+
+- **Correct steps for updating the plugin on claude.ai, Cowork and Claude Desktop.** There is no
+  "Customize" menu any more, so the old steps sent people looking for a button that doesn't
+  exist. Now: **Plugins** in the left sidebar, **Add** (top right), **Manage marketplaces**,
+  the **...** next to `marky-skills`, **Check for updates**. **Sync automatically** in the same
+  menu keeps it current by itself. Fixed in the README (install and "Keep it up to date") and
+  in the update notice. Thanks to a customer who recorded the steps.
+
 ## [0.18.4] - 2026-11-30
 
 ### Fixed
