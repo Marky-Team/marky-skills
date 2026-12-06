@@ -102,7 +102,7 @@ unlock, supercharge, effortless
 - Short punches mixed with longer sentences
 - Names, numbers, dates instead of adjectives
 - is/has/does instead of elaborate verbs
-- Reads at a 5th-grade level (Marky house rule)
+- Reads at an 8th-grade level (Marky house rule)
 - Sounds like the brand's samples in the brand profile, not like "content"
 
 ## Feedback
