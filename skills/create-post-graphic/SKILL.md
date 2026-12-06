@@ -99,7 +99,7 @@ Design rules (non-negotiable):
 - **One accent hue.** Tints of the accent for hierarchy, gray for secondary
   text. Never a rainbow.
 - **Direct labels, not legends.** Every element says what it is, in place.
-- **Copy at a 5th-grade level**, short words, and only claims that are true for
+- **Copy at an 8th-grade level**, short words, and only claims that are true for
   this business — a diagram is still brand copy.
 - Numbers must be real. Never invent a stat to fill a slot.
 
