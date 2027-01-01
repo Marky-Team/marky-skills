@@ -251,7 +251,9 @@ source of truth. If you need an operation that is not exposed as a tool, tell Ma
 | `update_posting_schedule` | Set the weekly recurring time slots. |
 | `list_topics` | List content topics. |
 | `create_topic` | Add a content topic. |
-| `list_categories` | List content categories. |
+| `create_post_idea` | Save an idea, with a **video script** for the owner to record: `body` (what the post is about), `title` (2-6 words), `script`. Saving an open idea again makes no copy; it only fills in what was empty (script, title), and never replaces a title. `409 IDEA_HAS_SCRIPT` means it already has a different script: nothing changed, use `update_post_idea`. |
+| `list_post_ideas` | List saved ideas with their scripts. `include_suggested: true` also lists the open ideas Marky suggested. |
+| `update_post_idea` | Change an idea's text, title or script. Sends the whole new script; an empty string removes it. |
 | `list_connected_social_accounts` | List connected social accounts (read `platform` + `status`). |
 | `get_integration_stats` | Account-level audience stats (followers, growth) for one connected account. |
 | `list_integration_posts` | Posts published on one platform with engagement — includes posts made outside Marky. |
@@ -276,6 +278,23 @@ webhooks, `create_workspace` / `delete_workspace` (REST `POST /workspaces`,
 to your workflow, say so via `submit_feedback`; meanwhile reach them over REST:
 multipart media upload (same 50 MB cap as the base64 tool, but no base64 inflation) and
 per-item topic / category / library / file / folder GET-DELETE-UPDATE.
+
+## Send a video script to the owner's phone
+
+When the owner says "send this script to Marky", or you wrote a script with them:
+
+1. Save it with `create_post_idea`. Put the words in `script`, not in `body`.
+2. `script` holds **only the words to say out loud**, up to 10,000 characters. The teleprompter shows
+   it exactly as it is, so leave out shot notes, timings and speaker names. Put a blank line between
+   parts.
+3. Tell the owner where it is: in the Marky phone app, open the
+   top-left menu, tap **Ideas**, tap the idea, tap **Record**. If the app was already open, they may need
+   to leave it and come back to see a change.
+
+To fix a saved script, read it with `list_post_ideas` first (the owner may have edited it on their
+phone), then send the whole new script with `update_post_idea`. To make a post from an idea, pass its
+id to `create_post` as `strategy_idea_id`; that marks it used. Over REST this is
+`GET|POST /post-ideas` and `PATCH /post-ideas/{post_idea_id}`.
 
 ## REST endpoints
 
