@@ -9,7 +9,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Send a video script to Marky.** The marky-api skill covers three new MCP tools,
   `create_post_idea`, `list_post_ideas` and `update_post_idea`. An idea can carry a `script`, and
-  the owner records it in the Marky phone app: **Ideas**, open the idea, **Record**.
+  the owner records it in the Marky phone app: top-left menu, **Ideas**, open the idea,
+  **Record**.
 
 ### Removed
 
